@@ -46,6 +46,7 @@ internal_level = "warn"
 # Extra
 [extra]
 author = "kauai"
+site_description = "しがない組み込みエンジニアの開発ブログ"
 favicon = "logo.png"
 list_pages = false
 twitter_card = true

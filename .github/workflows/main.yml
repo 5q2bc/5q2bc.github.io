@@ -10,10 +10,33 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v4
-      - name: build_and_deploy
+
+      # Build only: the deploy happens after OG images are generated
+      # into public/og/, so the generated PNGs ship with the site.
+      - name: build
         uses: shalzz/zola-deploy-action@master
         env:
-          # Target branch
-          PAGES_BRANCH: gh-pages
-          # Use the automatic token (same-repo publish)
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_ONLY: true
+
+      - name: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: install OG image dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          pip install Pillow
+
+      # Reads og:image / og:title from the built HTML and renders
+      # one 1200x630 PNG per page into public/og/.
+      - name: generate OG images
+        run: python3 scripts/generate_og.py public
+
+      - name: deploy to GH Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: gh-pages
