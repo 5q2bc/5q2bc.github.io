@@ -165,11 +165,18 @@ def render(title: str, out_path: Path) -> None:
     # Orange frame (the screenshot-style border, in the site's accent).
     draw.rectangle([0, 0, WIDTH - 1, HEIGHT - 1], outline=ACCENT, width=FRAME)
 
-    # Header row: orange tick + site name.
+    # Header row: orange tick + site name. The tick is centred on the
+    # measured glyph centre line of the text (not the font's em box),
+    # so the two sit on the same visual axis.
     header_font = font(FONT_BOLD_PATH, 27)
-    tick_y = 76
-    draw.rectangle([PAD, tick_y + 2, PAD + 15, tick_y + 17], fill=ACCENT)
-    draw_spaced(draw, (PAD + 30, tick_y - 4), "KAUAI TECH-BLOG", header_font, INK)
+    header_text = "KAUAI TECH-BLOG"
+    text_x, text_y = PAD + 30, 72
+    gx0, gy0, gx1, gy1 = draw.textbbox((text_x, text_y), header_text, font=header_font)
+    centre_y = (gy0 + gy1) / 2
+    tick = 15
+    tick_top = centre_y - tick / 2
+    draw.rectangle([PAD, tick_top, PAD + tick, tick_top + tick], fill=ACCENT)
+    draw_spaced(draw, (text_x, text_y), header_text, header_font, INK)
 
     # Title.
     title_font, lines, line_height = fit_title(draw, title)
