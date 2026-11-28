@@ -165,15 +165,11 @@ def render(title: str, out_path: Path) -> None:
     # Orange frame (the screenshot-style border, in the site's accent).
     draw.rectangle([0, 0, WIDTH - 1, HEIGHT - 1], outline=ACCENT, width=FRAME)
 
-    # Header row: orange tick + site name, spec label on the right.
+    # Header row: orange tick + site name.
     header_font = font(FONT_BOLD_PATH, 27)
-    label_font = font(FONT_REGULAR_PATH, 22)
     tick_y = 76
     draw.rectangle([PAD, tick_y + 2, PAD + 15, tick_y + 17], fill=ACCENT)
     draw_spaced(draw, (PAD + 30, tick_y - 4), "KAUAI TECH-BLOG", header_font, INK)
-    right_label = "OGP / 1200 x 630"
-    right_w = text_width_spaced(draw, right_label, label_font, spacing=3)
-    draw_spaced(draw, (WIDTH - PAD - right_w, tick_y), right_label, label_font, MUTED, spacing=3)
 
     # Title.
     title_font, lines, line_height = fit_title(draw, title)
@@ -182,12 +178,10 @@ def render(title: str, out_path: Path) -> None:
         draw.text((PAD, y), line, font=title_font, fill=INK)
         y += line_height
 
-    # Footer row: rule + author / domain.
+    # Footer row: rule + domain.
     rule_y = 500
     draw.line([(PAD, rule_y), (WIDTH - PAD, rule_y)], fill=ACCENT, width=5)
-    author_font = font(FONT_BOLD_PATH, 30)
     domain_font = font(FONT_REGULAR_PATH, 26)
-    draw.text((PAD, rule_y + 34), "kauai", font=author_font, fill=INK)
     domain = "5q2bc.github.io"
     dw = draw.textlength(domain, font=domain_font)
     draw.text((WIDTH - PAD - dw, rule_y + 38), domain, font=domain_font, fill=MUTED)
