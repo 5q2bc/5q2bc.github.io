@@ -18,6 +18,14 @@ jobs:
         env:
           BUILD_ONLY: true
 
+      # The zola-deploy-action builds inside Docker as root, so the
+      # resulting public/ tree is root-owned and the runner user
+      # cannot write the generated OG images into it (observed as
+      # PermissionError: 'public/og' on the first run). Hand the
+      # build output back to the runner user before continuing.
+      - name: fix build output ownership
+        run: sudo chown -R "$(whoami)" public
+
       - name: setup-python
         uses: actions/setup-python@v5
         with:
