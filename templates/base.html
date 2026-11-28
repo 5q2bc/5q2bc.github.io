@@ -9,6 +9,41 @@
         {% endblock %}
         <title>{{ config.title }}{% if page is defined and page.title %} | {{ page.title }}{% endif %}</title>
 
+        {# --- Open Graph / Twitter Card -----------------------------------
+           og:image files are generated after `zola build` by
+           scripts/generate_og.py, which scans the built HTML for the
+           og:image URLs below and renders a 1200x630 PNG at each path.
+           Pages get a per-article image (og/<page.slug>.png); every
+           other page falls back to og/default.png. #}
+        {% set og_title = config.title %}
+        {% set og_description = config.extra.site_description | default(value=config.description) %}
+        {% set og_url = config.base_url %}
+        {% set og_type = "website" %}
+        {% set og_image_path = "og/default.png" %}
+        {% if page is defined and page.title %}
+            {% set og_title = page.title %}
+            {% if page.description %}{% set og_description = page.description %}{% endif %}
+            {% set og_url = page.permalink %}
+            {% set og_type = "article" %}
+            {% set og_image_path = "og/" ~ page.slug ~ ".png" %}
+        {% elif section is defined and section.title %}
+            {% set og_title = section.title %}
+            {% set og_url = section.permalink %}
+        {% endif %}
+        <meta name="description" content="{{ og_description }}">
+        <meta property="og:site_name" content="{{ config.title }}">
+        <meta property="og:type" content="{{ og_type }}">
+        <meta property="og:title" content="{{ og_title }}">
+        <meta property="og:description" content="{{ og_description }}">
+        <meta property="og:url" content="{{ og_url }}">
+        <meta property="og:image" content="{{ config.base_url }}{{ og_image_path }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ og_title }}">
+        <meta name="twitter:description" content="{{ og_description }}">
+        <meta name="twitter:image" content="{{ config.base_url }}{{ og_image_path }}">
+
         <link rel="preload" href="{{ get_url(path='css/style.css') }}" as="style">
         <link rel="stylesheet" href="{{ get_url(path='css/style.css') }}">
 
